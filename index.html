@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>名古屋交通查詢指南</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#F5F2EC;--surface:#FFFDF9;--surface2:#F0EBE0;
+    --text-primary:#1C1A14;--text-secondary:#5A5345;--text-muted:#9C9080;
+    --accent:#C84B2F;--accent-light:#F9EAE6;--accent-dark:#8C3220;
+    --blue:#2B5FA8;--blue-light:#E6EEFF;
+    --green:#2E7D4F;--green-light:#E6F5EC;
+    --gold:#9A7020;--gold-light:#FBF4E0;
+    --purple:#6B3FA0;--purple-light:#F0E8FF;
+    --teal:#1B7A78;--teal-light:#E2F5F4;
+    --border:rgba(28,26,20,0.1);--border-strong:rgba(28,26,20,0.2);
+    --radius:12px;
+    --shadow:0 2px 12px rgba(28,26,20,0.08),0 1px 3px rgba(28,26,20,0.06);
+    --shadow-hover:0 6px 24px rgba(28,26,20,0.14),0 2px 6px rgba(28,26,20,0.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Noto Sans TC',sans-serif;background:var(--bg);color:var(--text-primary);min-height:100vh;}
+  .header{background:var(--text-primary);color:#FFFDF9;padding:3rem 2rem 2.5rem;position:relative;overflow:hidden;}
+  .header::before{content:'';position:absolute;top:-60px;right:-60px;width:300px;height:300px;border-radius:50%;background:rgba(200,75,47,0.12);}
+  .header::after{content:'';position:absolute;bottom:-40px;left:10%;width:180px;height:180px;border-radius:50%;background:rgba(43,95,168,0.08);}
+  .header-inner{max-width:1060px;margin:0 auto;position:relative;z-index:1;}
+  .header-top{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:2rem;margin-bottom:2rem;}
+  .logo-area{display:flex;align-items:center;gap:1rem;}
+  .logo-icon{width:52px;height:52px;background:var(--accent);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;}
+  .logo-text h1{font-family:'DM Serif Display',serif;font-size:2rem;line-height:1.15;color:#FFFDF9;letter-spacing:-0.01em;}
+  .logo-text p{font-size:0.8rem;color:rgba(255,253,249,0.55);margin-top:4px;letter-spacing:0.08em;text-transform:uppercase;}
+  .search-wrap{position:relative;width:100%;max-width:340px;}
+  .search-wrap input{width:100%;background:rgba(255,253,249,0.1);border:1px solid rgba(255,253,249,0.2);color:#FFFDF9;border-radius:100px;padding:0.65rem 1rem 0.65rem 2.75rem;font-family:'Noto Sans TC',sans-serif;font-size:0.875rem;outline:none;transition:all 0.2s;}
+  .search-wrap input::placeholder{color:rgba(255,253,249,0.4);}
+  .search-wrap input:focus{background:rgba(255,253,249,0.15);border-color:rgba(255,253,249,0.4);}
+  .search-icon{position:absolute;left:0.85rem;top:50%;transform:translateY(-50%);font-size:0.9rem;opacity:0.5;}
+  .stats-bar{display:flex;gap:2rem;flex-wrap:wrap;}
+  .stat{display:flex;align-items:baseline;gap:6px;}
+  .stat-num{font-family:'DM Serif Display',serif;font-size:1.75rem;color:var(--accent);line-height:1;}
+  .stat-label{font-size:0.78rem;color:rgba(255,253,249,0.5);letter-spacing:0.05em;}
+  main{max-width:1060px;margin:0 auto;padding:2.5rem 2rem 4rem;}
+  .nav-tabs{display:flex;gap:4px;margin-bottom:2rem;border-bottom:1.5px solid var(--border-strong);}
+  .nav-tab{padding:0.6rem 1.25rem;font-family:'Noto Sans TC',sans-serif;font-size:0.875rem;font-weight:500;background:none;border:none;cursor:pointer;color:var(--text-muted);border-bottom:3px solid transparent;margin-bottom:-1.5px;transition:all 0.2s;}
+  .nav-tab:hover{color:var(--text-secondary);}
+  .nav-tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+  .planner{display:none;}.planner.active{display:block;}
+  .planner-box{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);box-shadow:var(--shadow);padding:1.75rem 2rem;margin-bottom:1.5rem;}
+  .planner-row{display:grid;grid-template-columns:1fr auto 1fr auto;gap:12px;align-items:end;}
+  .field-group{display:flex;flex-direction:column;gap:6px;}
+  .field-group label{font-size:0.78rem;font-weight:700;color:var(--text-muted);letter-spacing:0.06em;text-transform:uppercase;}
+  .select-wrap{position:relative;}
+  .select-wrap select{width:100%;padding:0.65rem 2.5rem 0.65rem 1rem;border-radius:8px;border:1.5px solid var(--border-strong);background:var(--bg);font-family:'Noto Sans TC',sans-serif;font-size:0.88rem;color:var(--text-primary);outline:none;cursor:pointer;appearance:none;}
+  .select-wrap select:focus{border-color:var(--accent);}
+  .select-wrap::after{content:'▾';position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:0.8rem;color:var(--text-muted);pointer-events:none;}
+  .swap-btn{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--border-strong);background:var(--surface2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1rem;transition:all 0.2s;flex-shrink:0;align-self:flex-end;}
+  .swap-btn:hover{background:var(--accent-light);border-color:var(--accent);}
+  .search-btn{padding:0.65rem 1.75rem;background:var(--accent);color:#FFFDF9;border:none;border-radius:8px;font-family:'Noto Sans TC',sans-serif;font-size:0.9rem;font-weight:700;cursor:pointer;transition:background 0.2s;white-space:nowrap;align-self:flex-end;}
+  .search-btn:hover{background:var(--accent-dark);}
+  .route-results{display:none;}.route-results.show{display:block;}
+  .route-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;}
+  .route-title{font-size:1rem;font-weight:700;color:var(--text-primary);}
+  .route-subtitle{font-size:0.8rem;color:var(--text-muted);}
+  .route-cards{display:flex;flex-direction:column;gap:1rem;}
+  .route-card{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);box-shadow:var(--shadow);overflow:hidden;transition:box-shadow 0.2s;}
+  .route-card:hover{box-shadow:var(--shadow-hover);}
+  .route-card.recommended{border:2px solid var(--accent);}
+  .route-card-header{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.25rem 0.75rem;border-bottom:1px solid var(--border);}
+  .route-card-left{display:flex;align-items:center;gap:10px;}
+  .route-mode-icon{font-size:1.3rem;width:38px;height:38px;background:var(--surface2);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .route-name{font-size:0.975rem;font-weight:700;}
+  .rec-badge{font-size:0.68rem;font-weight:700;background:var(--accent-light);color:var(--accent-dark);padding:3px 9px;border-radius:20px;}
+  .route-stats{display:flex;gap:0;border-top:1px solid var(--border);}
+  .route-stat{flex:1;padding:0.85rem 1rem;text-align:center;border-right:1px solid var(--border);}
+  .route-stat:last-child{border-right:none;}
+  .route-stat-val{font-size:1.15rem;font-weight:700;color:var(--text-primary);display:block;}
+  .route-stat-val.green{color:var(--green);}
+  .route-stat-val.blue{color:var(--blue);}
+  .route-stat-lbl{font-size:0.72rem;color:var(--text-muted);margin-top:2px;display:block;}
+  .route-steps{padding:1rem 1.25rem;}
+  .step{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px;}
+  .step:last-child{margin-bottom:0;}
+  .step-dot{width:8px;height:8px;border-radius:50%;background:var(--text-muted);flex-shrink:0;margin-top:6px;}
+  .step-dot.start{background:var(--green);}
+  .step-dot.end{background:var(--accent);}
+  .step-dot.transfer{background:var(--gold);}
+  .step-line{width:8px;border-left:2px dashed var(--border-strong);height:16px;margin-left:3px;flex-shrink:0;}
+  .step-text{font-size:0.845rem;line-height:1.5;color:var(--text-secondary);}
+  .step-text strong{color:var(--text-primary);font-weight:700;}
+  .tip-box{background:var(--gold-light);border:1px solid rgba(154,112,32,0.2);border-radius:var(--radius);padding:0.9rem 1.1rem;margin-top:1.25rem;}
+  .tip-box p{font-size:0.845rem;color:#5A400A;line-height:1.65;}
+  .tip-box strong{color:#3A2800;}
+  .no-route-box{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);padding:2rem;text-align:center;}
+  .no-route-box .nr-icon{font-size:2.5rem;margin-bottom:0.75rem;}
+  .no-route-box h3{font-size:1rem;font-weight:700;margin-bottom:0.5rem;}
+  .no-route-box p{font-size:0.845rem;color:var(--text-secondary);line-height:1.65;}
+  .no-route-box .suggest{margin-top:1rem;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;}
+  .no-route-box .suggest-btn{font-size:0.78rem;padding:5px 12px;border-radius:20px;border:1px solid var(--border-strong);background:var(--surface2);cursor:pointer;color:var(--text-secondary);font-family:'Noto Sans TC',sans-serif;}
+  .no-route-box .suggest-btn:hover{border-color:var(--accent);color:var(--accent);}
+  .db-panel{display:none;}.db-panel.active{display:block;}
+  .filter-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:2rem;}
+  .tab{padding:0.45rem 1.1rem;border-radius:100px;font-family:'Noto Sans TC',sans-serif;font-size:0.82rem;font-weight:500;border:1.5px solid var(--border-strong);background:var(--surface);color:var(--text-secondary);cursor:pointer;transition:all 0.2s;white-space:nowrap;}
+  .tab:hover{border-color:var(--accent);color:var(--accent);}
+  .tab.active{background:var(--text-primary);border-color:var(--text-primary);color:#FFFDF9;}
+  .result-meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:0.5rem;}
+  .result-count{font-size:0.8rem;color:var(--text-muted);}
+  .clear-btn{font-size:0.8rem;color:var(--accent);background:none;border:none;cursor:pointer;font-family:'Noto Sans TC',sans-serif;text-decoration:underline;text-underline-offset:2px;}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.25rem;}
+  .card{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);box-shadow:var(--shadow);transition:box-shadow 0.25s,transform 0.25s;overflow:hidden;display:flex;flex-direction:column;animation:fadeUp 0.4s ease both;}
+  .card:hover{box-shadow:var(--shadow-hover);transform:translateY(-2px);}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+  .card-accent{height:4px;width:100%;}
+  .card-body{padding:1.25rem;flex:1;}
+  .card-header{display:flex;gap:1rem;align-items:flex-start;margin-bottom:0.85rem;}
+  .card-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.35rem;flex-shrink:0;}
+  .card-meta{flex:1;}
+  .cat-label{font-size:0.68rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:4px;}
+  .card-title{font-size:0.975rem;font-weight:700;line-height:1.35;color:var(--text-primary);}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:0.9rem;padding-left:56px;}
+  .tag{font-size:0.72rem;padding:3px 9px;border-radius:6px;background:var(--surface2);color:var(--text-secondary);font-weight:500;}
+  .card-content{font-size:0.845rem;line-height:1.75;color:var(--text-secondary);white-space:pre-line;padding-left:56px;}
+  .empty{text-align:center;padding:5rem 2rem;background:var(--surface);border-radius:var(--radius);border:1.5px dashed var(--border-strong);}
+  .empty-icon{font-size:3rem;margin-bottom:1rem;opacity:0.35;}
+  .empty h3{font-size:1.1rem;color:var(--text-secondary);margin-bottom:0.5rem;}
+  .empty p{font-size:0.875rem;color:var(--text-muted);}
+  .scheme-airport{--cat-color:var(--blue);--cat-bg:var(--blue-light);--accent-bar:#2B5FA8;}
+  .scheme-metro{--cat-color:var(--purple);--cat-bg:var(--purple-light);--accent-bar:#6B3FA0;}
+  .scheme-bus{--cat-color:var(--green);--cat-bg:var(--green-light);--accent-bar:#2E7D4F;}
+  .scheme-ticket{--cat-color:var(--accent);--cat-bg:var(--accent-light);--accent-bar:#C84B2F;}
+  .scheme-regional{--cat-color:var(--teal);--cat-bg:var(--teal-light);--accent-bar:#1B7A78;}
+  .scheme-special{--cat-color:var(--gold);--cat-bg:var(--gold-light);--accent-bar:#9A7020;}
+  .card .card-accent{background:var(--accent-bar);}
+  .card .cat-label{color:var(--cat-color);}
+  .card .card-icon{background:var(--cat-bg);}
+  footer{text-align:center;padding:1.5rem 2rem 3rem;font-size:0.78rem;color:var(--text-muted);border-top:1px solid var(--border);max-width:1060px;margin:0 auto;}
+  optgroup{font-size:0.8rem;}
+  @media(max-width:680px){
+    .header{padding:2rem 1.25rem 2rem;}
+    .logo-text h1{font-size:1.5rem;}
+    main{padding:1.75rem 1.25rem 3rem;}
+    .planner-row{grid-template-columns:1fr;gap:10px;}
+    .swap-btn{display:none;}
+    .card-content{padding-left:0;}
+    .tags{padding-left:0;}
+  }
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="header-inner">
+    <div class="header-top">
+      <div class="logo-area">
+        <div class="logo-icon">🚆</div>
+        <div class="logo-text">
+          <h1>名古屋交通指南</h1>
+          <p>Nagoya Transport Guide</p>
+        </div>
+      </div>
+      <div class="search-wrap" id="headerSearchWrap" style="display:none">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="搜尋：地鐵、票券、樂高…" autocomplete="off">
+      </div>
+    </div>
+    <div class="stats-bar">
+      <div class="stat"><span class="stat-num">35+</span><span class="stat-label">景點地點</span></div>
+      <div class="stat"><span class="stat-num">50+</span><span class="stat-label">路線方案</span></div>
+      <div class="stat"><span class="stat-num">4</span><span class="stat-label">優惠票券</span></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="nav-tabs">
+    <button class="nav-tab active" data-panel="planner">🗺️ 路線規劃</button>
+    <button class="nav-tab" data-panel="db">📋 交通資料庫</button>
+  </div>
+
+  <div class="planner active" id="panel-planner">
+    <div class="planner-box">
+      <div class="planner-row">
+        <div class="field-group">
+          <label>📍 出發地</label>
+          <div class="select-wrap"><select id="fromSelect"></select></div>
+        </div>
+        <button class="swap-btn" id="swapBtn" title="互換">⇄</button>
+        <div class="field-group">
+          <label>🏁 目的地</label>
+          <div class="select-wrap"><select id="toSelect"></select></div>
+        </div>
+        <button class="search-btn" id="planBtn">查詢路線</button>
+      </div>
+    </div>
+    <div class="route-results" id="routeResults">
+      <div class="route-header">
+        <div>
+          <div class="route-title" id="routeTitle"></div>
+          <div class="route-subtitle" id="routeSubtitle"></div>
+        </div>
+      </div>
+      <div class="route-cards" id="routeCards"></div>
+      <div class="tip-box" id="tipBox" style="display:none"><p id="tipText"></p></div>
+    </div>
+  </div>
+
+  <div class="db-panel" id="panel-db">
+    <div class="filter-tabs" id="filterTabs">
+      <button class="tab active" data-cat="全部">全部</button>
+      <button class="tab" data-cat="機場交通">✈️ 機場交通</button>
+      <button class="tab" data-cat="地下鐵">🚇 地下鐵</button>
+      <button class="tab" data-cat="巴士">🚌 巴士</button>
+      <button class="tab" data-cat="優惠票券">🎫 優惠票券</button>
+      <button class="tab" data-cat="近郊鐵道">🚂 近郊鐵道</button>
+    </div>
+    <div class="result-meta">
+      <span class="result-count" id="resultCount"></span>
+      <button class="clear-btn" id="clearBtn" style="display:none">清除搜尋條件</button>
+    </div>
+    <div class="grid" id="cardGrid"></div>
+  </div>
+</main>
+<footer><p>資料整合自 Good Luck Trip「名古屋交通完整指南」</p></footer>
+
+<script>
+// ══════════════════════════════════════════
+// PLACES  (id, name, group, hub, hubFare, hubMin)
+// hub = 最近樞紐站 id；hubFare/hubMin = 樞紐到此地的費用/分鐘
+// ══════════════════════════════════════════
+const PLACES = [
+  // ── 交通樞紐
+  { id:'airport',  name:'✈️ 中部國際機場（Centrair）', group:'✈️ 機場・出入口', hub:'meitetsu_nagoya', hubFare:1170, hubMin:28 },
+  { id:'jrn',      name:'🚉 名古屋站（JR / 名鐵 / 近鐵）', group:'🚉 主要車站', hub:'jrn', hubFare:0, hubMin:0 },
+  { id:'sakae',    name:'🏙️ 榮（栄）', group:'🚉 主要車站', hub:'sakae', hubFare:0, hubMin:0 },
+  { id:'kanayama', name:'🚉 金山站', group:'🚉 主要車站', hub:'kanayama', hubFare:0, hubMin:0 },
+  { id:'ozone',    name:'🚉 大曾根站', group:'🚉 主要車站', hub:'ozone', hubFare:0, hubMin:0 },
+  { id:'fujigaoka',name:'🚉 藤が丘站（Linimo 起點）', group:'🚉 主要車站', hub:'jrn', hubFare:310, hubMin:25 },
+
+  // ── 名古屋市區景點
+  { id:'nagoya_castle',  name:'🏯 名古屋城', group:'🏯 名古屋市區景點', hub:'shiyakusho', hubFare:0, hubMin:5 },
+  { id:'atsuta',         name:'⛩️ 熱田神宮', group:'🏯 名古屋市區景點', hub:'jingu_nishi', hubFare:0, hubMin:5 },
+  { id:'osu',            name:'🛍️ 大須商店街', group:'🏯 名古屋市區景点', hub:'osu_kannon', hubFare:0, hubMin:3 },
+  { id:'toyota_museum',  name:'🔧 豐田產業技術紀念館', group:'🏯 名古屋市區景點', hub:'jrn', hubFare:0, hubMin:15 },
+  { id:'tokugawa',       name:'🏛️ 德川美術館', group:'🏯 名古屋市區景點', hub:'ozone', hubFare:0, hubMin:10 },
+  { id:'nagoya_sci',     name:'🔭 名古屋市科學館', group:'🏯 名古屋市區景點', hub:'fushimi', hubFare:0, hubMin:5 },
+  { id:'nagoya_port',    name:'🐟 名古屋港水族館', group:'🏯 名古屋市區景點', hub:'nagoyako', hubFare:0, hubMin:5 },
+  { id:'noritake',       name:'🍽️ Noritake の森（陶瓷園區）', group:'🏯 名古屋市區景點', hub:'jrn', hubFare:0, hubMin:12 },
+  { id:'shirotori',      name:'🌿 白鳥庭園', group:'🏯 名古屋市區景點', hub:'kanayama', hubFare:0, hubMin:10 },
+  { id:'higashiyama_zoo',name:'🦁 東山動植物園', group:'🏯 名古屋市區景點', hub:'higashiyama_koen', hubFare:0, hubMin:3 },
+  { id:'oasis21',        name:'🛸 Oasis 21（天空の广場）', group:'🏯 名古屋市區景點', hub:'sakae', hubFare:0, hubMin:3 },
+  { id:'midland',        name:'🏢 Midland Square 展望台', group:'🏯 名古屋市區景點', hub:'jrn', hubFare:0, hubMin:3 },
+  { id:'tv_tower',       name:'📡 名古屋電視塔', group:'🏯 名古屋市區景點', hub:'sakae', hubFare:0, hubMin:3 },
+
+  // ── 港灣・特色路線
+  { id:'legoland',       name:'🧱 LEGOLAND Japan', group:'🚂 特色設施', hub:'kinjo_futou', hubFare:0, hubMin:5 },
+  { id:'maglev_museum',  name:'🚄 磁浮・鐵道館', group:'🚂 特色設施', hub:'kinjo_futou', hubFare:0, hubMin:5 },
+  { id:'expo_park',      name:'🌍 愛知萬博紀念公園', group:'🚂 特色設施', hub:'expo_koen', hubFare:0, hubMin:5 },
+  { id:'nagashima',      name:'🎢 長嶋水療度假村・ナガスパ', group:'🚂 特色設施', hub:'nagashima_bus', hubFare:0, hubMin:5 },
+
+  // ── 近郊城市
+  { id:'gifu',       name:'🦅 岐阜（岐阜城・長良川）', group:'🌄 近郊城市', hub:'jrn', hubFare:680, hubMin:32 },
+  { id:'inuyama',    name:'🏯 犬山城・犬山', group:'🌄 近郊城市', hub:'jrn', hubFare:560, hubMin:32 },
+  { id:'toyota_city',name:'🚗 豐田市（豐田汽車總部）', group:'🌄 近郊城市', hub:'jrn', hubFare:510, hubMin:45 },
+  { id:'gamagori',   name:'🌊 蒲郡（Laguna Ten Bosch）', group:'🌄 近郊城市', hub:'jrn', hubFare:660, hubMin:40 },
+  { id:'ise',        name:'⛩️ 伊勢神宮・三重', group:'🌄 近郊城市', hub:'kintetsu_nagoya', hubFare:3500, hubMin:90 },
+  { id:'toba',       name:'🐚 鳥羽水族館・鳥羽', group:'🌄 近郊城市', hub:'kintetsu_nagoya', hubFare:3810, hubMin:100 },
+  { id:'nagano_kiso',name:'🏔️ 木曽・馬籠宿（長野方向）', group:'🌄 近郊城市', hub:'jrn', hubFare:1340, hubMin:70 },
+  { id:'tajimi',     name:'🏺 多治見（美濃燒・陶器）', group:'🌄 近郊城市', hub:'jrn', hubFare:510, hubMin:40 },
+  { id:'osaka',      name:'🌆 大阪（難波・梅田）', group:'🌆 主要城市', hub:'kintetsu_nagoya', hubFare:3060, hubMin:110 },
+  { id:'kyoto',      name:'🏛️ 京都', group:'🌆 主要城市', hub:'jrn', hubFare:5610, hubMin:35 },
+  { id:'tokyo',      name:'🗼 東京', group:'🌆 主要城市', hub:'jrn', hubFare:10560, hubMin:90 },
+];
+
+const PLACE_MAP = {};
+PLACES.forEach(p => PLACE_MAP[p.id] = p);
+
+// ══════════════════════════════════════════
+// ROUTE DATABASE
+// ══════════════════════════════════════════
+const ROUTES = {};
+function rkey(a,b){ return [a,b].sort().join('|'); }
+function addRoute(a,b,opts){ const k=rkey(a,b); if(!ROUTES[k])ROUTES[k]=[]; opts.forEach(o=>ROUTES[k].push(o)); }
+
+// Helper: 建立「先到名古屋站再轉乘」的通用方案
+function viaJRN(fromP, toP, transitName, transitFare, transitMin, transitSteps, recommended=true, note=''){
+  const fromHub = fromP.hub;
+  const toHub   = toP.hub;
+  const steps = [];
+  if(fromHub !== 'jrn' && fromP.hubMin>0){
+    steps.push(`出發：${fromP.name.replace(/^[^\s]+\s/,'')} → ${hubName(fromHub)}（約${fromP.hubMin}分，票價${fromP.hubFare}日圓）`);
+  }
+  transitSteps.forEach(s=>steps.push(s));
+  if(toHub !== 'jrn' && toP.hubMin>0){
+    steps.push(`抵達後步行或轉乘至 ${toP.name.replace(/^[^\s]+\s/,'')}（約${toP.hubMin}分）`);
+  }
+  return { name:transitName, icon:'🚃', fare:transitFare, duration:transitMin, steps, recommended, note };
+}
+
+function hubName(id){
+  const n = {jrn:'名古屋站', sakae:'榮站', kanayama:'金山站', ozone:'大曾根站',
+    shiyakusho:'市役所站', jingu_nishi:'神宮西站', osu_kannon:'大須觀音站',
+    fushimi:'伏見站', nagoyako:'名古屋港站', kinjo_futou:'金城埠頭站',
+    expo_koen:'愛・地球博記念公園站', higashiyama_koen:'東山公園站',
+    nagashima_bus:'ナガシマ巴士站', meitetsu_nagoya:'名鐵名古屋站',
+    kintetsu_nagoya:'近鐵名古屋站'};
+  return n[id] || id;
+}
+
+// ── 機場 ↔ 名古屋站
+addRoute('airport','jrn',[
+  { name:'名鐵 μSKY 特急（指定席）', icon:'🚃', fare:1170, duration:28, recommended:true,
+    steps:['名鐵 μSKY 特急：中部國際機場站 → 名鐵名古屋站（28分）','每20分鐘一班，設有寬敞指定席'],
+    note:'最快最舒適，強烈推薦。可在機場名鐵售票機購買。' },
+  { name:'名鐵急行（普通車廂）', icon:'🚃', fare:870, duration:42,
+    steps:['名鐵急行：中部國際機場站 → 名鐵名古屋站（42分）','普通車廂，費用較便宜'],
+    note:'' },
+  { name:'Airport Liner 巴士（需預約）', icon:'🚌', fare:1300, duration:60,
+    steps:['預約制巴士：機場 → 名古屋站西口（60分）','每日僅 07:00 / 00:40 兩班次'],
+    note:'僅適合班次剛好且行李多的旅客。' }
+]);
+
+// 機場 ↔ 金山
+addRoute('airport','kanayama',[
+  { name:'名鐵 + 地下鐵名城線', icon:'🚃', fare:1290, duration:48, recommended:true,
+    steps:['名鐵急行：機場 → 神宮前站（約18分，870日圓）','名城線：神宮前 → 金山（3分，210日圓）（或步行10分）'],
+    note:'亦可在名古屋站轉乘東山線再至金山，需多花15分。' }
+]);
+
+// 機場 ↔ 熱田神宮
+addRoute('airport','atsuta',[
+  { name:'名鐵常滑線（直達）', icon:'🚃', fare:870, duration:22, recommended:true,
+    steps:['名鐵常滑線急行：中部國際機場 → 神宮前站（約22分）','步行 約5分鐘 至熱田神宮南門'],
+    note:'從機場到熱田神宮無需換車，非常便利！' }
+]);
+
+// 機場 ↔ 榮
+addRoute('airport','sakae',[
+  { name:'名鐵 + 東山線', icon:'🚃', fare:1380, duration:40, recommended:true,
+    steps:['名鐵 μSKY 特急：機場 → 名鐵名古屋站（28分，1170日圓）','東山線：名古屋 → 榮（3分，210日圓）'],
+    note:'' }
+]);
+
+// 機場 ↔ 名古屋城
+addRoute('airport','nagoya_castle',[
+  { name:'名鐵 + 地下鐵名城線', icon:'🚃', fare:1380, duration:48, recommended:true,
+    steps:['名鐵特急：機場 → 名鐵名古屋站（28分，1170日圓）','名城線：名古屋（転 伏見）→ 市役所站（8分，210日圓）','步行 約5分 至名古屋城'],
+    note:'' }
+]);
+
+// 機場 ↔ LEGOLAND
+addRoute('airport','legoland',[
+  { name:'名鐵 + 青波線', icon:'🚃', fare:1520, duration:60, recommended:true,
+    steps:['名鐵：機場 → 名古屋站（28分，1170日圓）','青波線：名古屋站 → 金城埠頭站（24分，350日圓）','步行 約5分 至 LEGOLAND'],
+    note:'' }
+]);
+
+// 名古屋站 ↔ 名古屋城
+addRoute('jrn','nagoya_castle',[
+  { name:'地下鐵東山線 → 名城線', icon:'🚇', fare:210, duration:12, recommended:true,
+    steps:['東山線：名古屋 → 伏見（2分）','名城線：伏見 → 市役所站（5分）','步行 約5分 至名古屋城'],
+    note:'若持週末環保券（620日圓）可免費搭乘，附景點門票優惠。' },
+  { name:'Me～guru 觀光巴士', icon:'🚌', fare:210, duration:25,
+    steps:['Me～guru 巴士：名古屋站前 → 名古屋城（約25分）','途中停靠豐田紀念館、科學館'],
+    note:'週一停駛。1日券500日圓搭乘3次即回本。' }
+]);
+
+// 名古屋站 ↔ 榮
+addRoute('jrn','sakae',[
+  { name:'地下鐵東山線', icon:'🚇', fare:210, duration:5, recommended:true,
+    steps:['東山線：名古屋站 → 榮站（2站，約5分）'] },
+  { name:'地下鐵櫻通線', icon:'🚇', fare:210, duration:7,
+    steps:['櫻通線：名古屋站 → 久屋大通（接近榮，約7分）'] }
+]);
+
+// 名古屋站 ↔ 金山
+addRoute('jrn','kanayama',[
+  { name:'JR 東海道本線', icon:'🚃', fare:200, duration:5, recommended:true,
+    steps:['JR 東海道本線：名古屋駅 → 金山駅（2站，5分）'] },
+  { name:'地下鐵名城線', icon:'🚇', fare:210, duration:12,
+    steps:['名城線：名古屋 → 金山（約12分）'] }
+]);
+
+// 名古屋站 ↔ 大須
+addRoute('jrn','osu',[
+  { name:'地下鐵鶴舞線', icon:'🚇', fare:210, duration:10, recommended:true,
+    steps:['鶴舞線：名古屋站 → 大須觀音站（2站，約8分）','步行 約3分 進入大須商店街'] },
+  { name:'市巴士 C-758', icon:'🚌', fare:210, duration:20,
+    steps:['都心循環C-758：名古屋站 → 大須（約20分）'] }
+]);
+
+// 名古屋站 ↔ 豐田紀念館
+addRoute('jrn','toyota_museum',[
+  { name:'Me～guru 巴士 / 步行', icon:'🚌', fare:210, duration:15, recommended:true,
+    steps:['Me～guru：名古屋站前 → 豐田産業技術紀念館（約15分）','或從名古屋站步行約15分鐘（1.2km）'],
+    note:'持 Me～guru 1日券可享門票折扣。' }
+]);
+
+// 名古屋站 ↔ 德川美術館
+addRoute('jrn','tokugawa',[
+  { name:'地下鐵名城線', icon:'🚇', fare:210, duration:20, recommended:true,
+    steps:['名城線：名古屋（→ 栄 →）大曾根站（約20分，210日圓）','步行 約10分 至德川美術館（或搭 Me～guru 末段）'],
+    note:'亦可搭 Me～guru 全程直達（約35分，210日圓）。' }
+]);
+
+// 名古屋站 ↔ 熱田神宮
+addRoute('jrn','atsuta',[
+  { name:'JR 東海道本線（最快）', icon:'🚃', fare:200, duration:12, recommended:true,
+    steps:['JR 東海道本線：名古屋駅 → 熱田駅（約8分）','步行 約8分 至熱田神宮'],
+    note:'' },
+  { name:'地下鐵名城線', icon:'🚇', fare:270, duration:22,
+    steps:['名城線：名古屋 → 神宮西站（約18分）','步行 約5分 至熱田神宮'] }
+]);
+
+// 名古屋站 ↔ 名古屋港水族館
+addRoute('jrn','nagoya_port',[
+  { name:'地下鐵名港線', icon:'🚇', fare:310, duration:25, recommended:true,
+    steps:['名城線 → 名港線：名古屋 → 名古屋港站（約25分，310日圓）','步行 約5分 至水族館'],
+    note:'名城線環狀部分與名港線直通運行。' }
+]);
+
+// 名古屋站 ↔ 科學館
+addRoute('jrn','nagoya_sci',[
+  { name:'地下鐵東山線 → 鶴舞線', icon:'🚇', fare:210, duration:10, recommended:true,
+    steps:['東山線：名古屋 → 伏見站（2分，210日圓）','步行 約5分 至名古屋市科學館（含天文館）'],
+    note:'從伏見站步行即可到達，無需再轉車。' }
+]);
+
+// 名古屋站 ↔ Noritake の森
+addRoute('jrn','noritake',[
+  { name:'步行', icon:'🚶', fare:0, duration:12, recommended:true,
+    steps:['從名古屋站（太閤通口）步行約12分鐘（約900m）','沿太閤通往東北方向走即可'],
+    note:'地理位置緊鄰名古屋站，步行最方便。' }
+]);
+
+// 名古屋站 ↔ Midland Square
+addRoute('jrn','midland',[
+  { name:'步行', icon:'🚶', fare:0, duration:3, recommended:true,
+    steps:['從名古屋站（桜通口）步行約3分鐘即達 Midland Square'],
+    note:'展望台 Skypromende 單程票 750日圓，46樓觀景。' }
+]);
+
+// 名古屋站 ↔ LEGOLAND / 磁浮鐵道館
+addRoute('jrn','legoland',[
+  { name:'青波線（Aonami Line）', icon:'🚃', fare:350, duration:24, recommended:true,
+    steps:['青波線：名古屋站（あおなみ線ホーム）→ 金城埠頭站（24分）','步行 約5分 至 LEGOLAND Japan'],
+    note:'青波線在名古屋站有獨立月台，從 JR 閘口步行約5分可到。' }
+]);
+addRoute('jrn','maglev_museum',[
+  { name:'青波線（Aonami Line）', icon:'🚃', fare:350, duration:24, recommended:true,
+    steps:['青波線：名古屋站 → 金城埠頭站（24分）','步行 約3分 至磁浮・鐵道館'],
+    note:'磁浮鐵道館與 LEGOLAND 相鄰，步行可互相參觀。' }
+]);
+
+// 名古屋站 ↔ 東山動植物園
+addRoute('jrn','higashiyama_zoo',[
+  { name:'地下鐵東山線', icon:'🚇', fare:240, duration:15, recommended:true,
+    steps:['東山線：名古屋 → 東山公園站（6站，約15分）','步行 約3分 至東山動植物園正門'],
+    note:'東山線直達，非常方便！' }
+]);
+
+// 名古屋站 ↔ 白鳥庭園
+addRoute('jrn','shirotori',[
+  { name:'JR → 步行', icon:'🚃', fare:200, duration:18, recommended:true,
+    steps:['JR 東海道本線：名古屋 → 熱田駅（8分）','步行 約10分 至白鳥庭園（或搭計程車5分）'],
+    note:'' }
+]);
+
+// 名古屋站 ↔ 愛知萬博公園（Linimo）
+addRoute('jrn','expo_park',[
+  { name:'地下鐵東山線 + Linimo', icon:'🚇', fare:680, duration:42, recommended:true,
+    steps:['東山線：名古屋 → 藤が丘站（約25分，310日圓）','Linimo（磁浮）：藤が丘 → 愛・地球博記念公園（13分，370日圓）'],
+    note:'Linimo 是日本首座自動運行磁浮列車，本身就是一個體驗！' }
+]);
+
+// 名古屋站 ↔ 長嶋水療
+addRoute('jrn','nagashima',[
+  { name:'JR + 三重交通巴士', icon:'🚃', fare:1390, duration:55, recommended:true,
+    steps:['JR 東海道本線：名古屋 → 桑名駅（約22分，570日圓）','三重交通巴士：桑名站 → ナガシマ（約20分，820日圓）'],
+    note:'建議查詢 ナガシマリゾート 官方網站確認班次時刻。' }
+]);
+
+// 名古屋站 ↔ 岐阜
+addRoute('jrn','gifu',[
+  { name:'JR 東海道本線（快速）', icon:'🚃', fare:470, duration:23, recommended:true,
+    steps:['JR 東海道本線 快速：名古屋駅 → 岐阜駅（23分）'],
+    note:'比名鐵快且便宜。' },
+  { name:'名鐵 岐阜方向特急', icon:'🚃', fare:680, duration:32,
+    steps:['名鐵特急：名鐵名古屋站 → 名鐵岐阜站（32分）'],
+    note:'' }
+]);
+
+// 名古屋站 ↔ 犬山
+addRoute('jrn','inuyama',[
+  { name:'名鐵犬山線（直達）', icon:'🚃', fare:560, duration:32, recommended:true,
+    steps:['名鐵犬山線特急：名鐵名古屋 → 犬山站（約32分）','或犬山遊園站（接近犬山城）'],
+    note:'犬山城是日本現存最古老的天守閣，強烈推薦！' }
+]);
+
+// 名古屋站 ↔ 豐田市
+addRoute('jrn','toyota_city',[
+  { name:'地下鐵東山線 → 名鐵豐田線', icon:'🚇', fare:680, duration:50, recommended:true,
+    steps:['東山線：名古屋 → 藤が丘（25分）','名鐵豐田線：藤が丘 → 豐田市站（25分）'],
+    note:'可直通搭乘，無需再買票（藤が丘為直通運行起點）。' }
+]);
+
+// 名古屋站 ↔ 蒲郡
+addRoute('jrn','gamagori',[
+  { name:'JR 東海道本線', icon:'🚃', fare:660, duration:40, recommended:true,
+    steps:['JR 東海道本線：名古屋 → 蒲郡駅（約40分）','步行或搭巴士 約10分 至 Laguna Ten Bosch'],
+    note:'' }
+]);
+
+// 名古屋站 ↔ 伊勢
+addRoute('jrn','ise',[
+  { name:'近鐵 觀光特急（島風／伊勢志摩 Liner）', icon:'🚃', fare:3500, duration:90, recommended:true,
+    steps:['近鐵名古屋線特急：近鐵名古屋站 → 宇治山田站（約90分）','票價含特急券（建議提前預約）'],
+    note:'近鐵豪華特急設備舒適，是體驗的一部分。車上提供旅遊資訊服務。' },
+  { name:'近鐵急行（一般車廂）', icon:'🚃', fare:1680, duration:120,
+    steps:['近鐵急行：近鐵名古屋 → 宇治山田（約120分）'],
+    note:'票價便宜，但乘車時間較長，建議特急。' }
+]);
+
+// 名古屋站 ↔ 鳥羽
+addRoute('jrn','toba',[
+  { name:'近鐵 特急', icon:'🚃', fare:3810, duration:100, recommended:true,
+    steps:['近鐵名古屋線特急：近鐵名古屋站 → 鳥羽站（約100分）'],
+    note:'可與伊勢合併為一日遊（先伊勢再鳥羽，同方向）。' }
+]);
+
+// 名古屋站 ↔ 多治見
+addRoute('jrn','tajimi',[
+  { name:'JR 中央本線（快速）', icon:'🚃', fare:510, duration:40, recommended:true,
+    steps:['JR 中央本線 快速：名古屋駅 → 多治見駅（約40分）'],
+    note:'多治見是日本有名的美濃燒陶器產地，也是日本最高溫記錄的城市。' }
+]);
+
+// 名古屋站 ↔ 木曽
+addRoute('jrn','nagano_kiso',[
+  { name:'JR 中央本線 特急「しなの」', icon:'🚃', fare:3560, duration:70, recommended:true,
+    steps:['特急しなの：名古屋駅 → 南木曽駅 or 中津川駅（約70分）','接駁巴士前往馬籠宿（約40分）'],
+    note:'馬籠宿是江戶時代宿場町，石疊小徑非常有情調。' }
+]);
+
+// 名古屋站 ↔ 大阪
+addRoute('jrn','osaka',[
+  { name:'近鐵特急（難波直達）', icon:'🚃', fare:3060, duration:110, recommended:true,
+    steps:['近鐵名古屋線特急：近鐵名古屋 → 大阪難波（約110分）'],
+    note:'直達難波，比新幹線便宜，適合自由行旅客。' },
+  { name:'新幹線のぞみ', icon:'🚅', fare:6560, duration:50,
+    steps:['新幹線のぞみ：名古屋駅 → 新大阪駅（約50分）','從新大阪轉 JR / 地鐵 至梅田・難波'],
+    note:'最快但費用較高。' }
+]);
+
+// 名古屋站 ↔ 京都
+addRoute('jrn','kyoto',[
+  { name:'新幹線のぞみ（最快）', icon:'🚅', fare:5610, duration:35, recommended:true,
+    steps:['新幹線のぞみ：名古屋駅 → 京都駅（約35分）'],
+    note:'距離不遠，新幹線是最快也最舒適的選擇。' },
+  { name:'近鐵 → JR 轉乘', icon:'🚃', fare:2860, duration:100,
+    steps:['近鐵特急：名古屋 → 大和八木（80分）','JR / 近鐵：大和八木 → 京都（約20分）'],
+    note:'費用較低，但行程較複雜，建議新幹線直達。' }
+]);
+
+// 名古屋站 ↔ 東京
+addRoute('jrn','tokyo',[
+  { name:'新幹線のぞみ（最快）', icon:'🚅', fare:10560, duration:90, recommended:true,
+    steps:['新幹線のぞみ：名古屋駅 → 東京駅（約90分）'],
+    note:'EX予約線上購票可享折扣。' },
+  { name:'夜行巴士', icon:'🚌', fare:3500, duration:360,
+    steps:['夜行巴士：名古屋 → 東京（約6小時，各大巴士公司）'],
+    note:'費用最低，適合想省錢的旅客，班次主要集中在深夜。' }
+]);
+
+// 榮 ↔ 名古屋城
+addRoute('sakae','nagoya_castle',[
+  { name:'地下鐵名城線', icon:'🚇', fare:210, duration:8, recommended:true,
+    steps:['名城線：栄站 → 市役所站（3站，約8分）','步行 約5分 至名古屋城'],
+    note:'' }
+]);
+
+// 榮 ↔ 大須
+addRoute('sakae','osu',[
+  { name:'地下鐵鶴舞線', icon:'🚇', fare:210, duration:6, recommended:true,
+    steps:['上前津站（從栄步行5分）搭鶴舞線 → 大須觀音站（2分）'] },
+  { name:'步行', icon:'🚶', fare:0, duration:15,
+    steps:['榮 → 大須商店街 步行約15分（約1.2km）'],
+    note:'天氣好時步行很舒適。' }
+]);
+
+// 榮 ↔ 德川美術館
+addRoute('sakae','tokugawa',[
+  { name:'Me～guru 觀光巴士', icon:'🚌', fare:210, duration:20, recommended:true,
+    steps:['Me～guru：栄（Oasis 21 旁）→ 德川美術館（約20分）'],
+    note:'' }
+]);
+
+// 榮 ↔ 東山動植物園
+addRoute('sakae','higashiyama_zoo',[
+  { name:'地下鐵東山線', icon:'🚇', fare:210, duration:10, recommended:true,
+    steps:['東山線：栄 → 東山公園站（4站，約10分）','步行 約3分 至動植物園'] }
+]);
+
+// 榮 ↔ 熱田神宮
+addRoute('sakae','atsuta',[
+  { name:'地下鐵名城線', icon:'🚇', fare:270, duration:18, recommended:true,
+    steps:['名城線：栄 → 神宮西站（約18分，270日圓）','步行 約5分 至熱田神宮'] }
+]);
+
+// 金山 ↔ 熱田神宮
+addRoute('kanayama','atsuta',[
+  { name:'步行', icon:'🚶', fare:0, duration:12, recommended:true,
+    steps:['金山站 → 熱田神宮 步行約12分（約900m）'],
+    note:'金山與熱田非常近，步行最方便。' },
+  { name:'地下鐵名城線', icon:'🚇', fare:210, duration:6,
+    steps:['名城線：金山 → 神宮西站（2站，約6分）','步行 約5分'] }
+]);
+
+// 名古屋城 ↔ 德川美術館
+addRoute('nagoya_castle','tokugawa',[
+  { name:'Me～guru 觀光巴士', icon:'🚌', fare:210, duration:20, recommended:true,
+    steps:['Me～guru：名古屋城 → 德川美術館（約20分）'],
+    note:'同一天遊覽多個景點，推薦 Me～guru 1日券（500日圓）。' }
+]);
+
+// 大須 ↔ 熱田神宮
+addRoute('osu','atsuta',[
+  { name:'地下鐵名城線', icon:'🚇', fare:210, duration:12, recommended:true,
+    steps:['上前津站 搭 名城線 → 神宮西站（約12分）','步行 約5分 至熱田神宮'] }
+]);
+
+// LEGOLAND ↔ 磁浮鐵道館
+addRoute('legoland','maglev_museum',[
+  { name:'步行', icon:'🚶', fare:0, duration:5, recommended:true,
+    steps:['兩設施相鄰，步行約5分鐘'],
+    note:'金城埠頭站附近，可安排同日參觀兩個設施！' }
+]);
+
+// 名古屋站 ↔ Oasis 21
+addRoute('jrn','oasis21',[
+  { name:'地下鐵東山線', icon:'🚇', fare:210, duration:5, recommended:true,
+    steps:['東山線：名古屋 → 栄站（約5分）','步行 約2分 至 Oasis 21'] }
+]);
+
+// 名古屋站 ↔ TV 塔
+addRoute('jrn','tv_tower',[
+  { name:'地下鐵東山線', icon:'🚇', fare:210, duration:6, recommended:true,
+    steps:['東山線：名古屋 → 栄站（約5分）','步行 約3分 至名古屋電視塔'] }
+]);
+
+function getRoutes(a,b){
+  if(a===b) return null;
+  return ROUTES[rkey(a,b)] || null;
+}
+
+// ══════════════════════════════════════════
+// DB DATA
+// ══════════════════════════════════════════
+const dbData=[
+  {id:1,category:"機場交通",scheme:"scheme-airport",icon:"✈️",title:"中部國際機場 ⇔ 名古屋市區",tags:["名鐵機場線","Airport Liner"],keywords:["機場","中部國際機場","名鐵","特急","巴士"],content:"從「中部國際機場」前往名古屋市區的主要方式。搭乘「名鐵機場線特急」往名鐵岐阜方向，至「名鐵名古屋站」下車，車程約28分。若行李較多，亦可選擇搭乘 Airport Liner 巴士直達名古屋站西口（需預約，每天僅 07:00 與 00:40 兩班）。"},
+  {id:2,category:"地下鐵",scheme:"scheme-metro",icon:"🚇",title:"名古屋市營地下鐵（6條路線）",tags:["東山線","名城線","櫻通線","鶴舞線"],keywords:["地下鐵","捷運","東山","名城","鶴舞","櫻通","210"],content:"名古屋市內交通骨幹，共有6條路線。東山線(黃)及櫻通線(紅)行經名古屋與榮站；名城線(紫)為環狀線可達名古屋城。多數觀光景點皆在車站步行範圍內。基本票價為210日圓起。"},
+  {id:3,category:"巴士",scheme:"scheme-bus",icon:"🚌",title:"觀光路線巴士「Me～guru」",tags:["觀光專車","直達景點"],keywords:["巴士","Me-guru","觀光巴士","名古屋城","德川","210"],content:"專為觀光客設計的金色巴士，行駛於名古屋城、德川美術館、豐田產業技術紀念館等主要景點。單次搭乘：大人210日圓 / 兒童100日圓。行駛日為週二至週日（週一停駛，週末有導覽員）。"},
+  {id:4,category:"巴士",scheme:"scheme-bus",icon:"🚌",title:"市巴士（都心循環 C-758系統）",tags:["市區循環","大須"],keywords:["市巴士","公車","大須","神社","榮","210"],content:"行駛於名古屋全區，觀光客最常用的是「都心循環巴士C-758系統」。從名古屋站出發，經由榮市區至大須地區，沿途停靠多個神社佛閣。採單一票價，上車付費：大人210日圓 / 兒童100日圓。"},
+  {id:5,category:"優惠票券",scheme:"scheme-ticket",icon:"🎫",title:"地下鐵全線24小時券",tags:["吃到飽","可跨日"],keywords:["票券","24小時","一日券","地下鐵","760"],content:"推薦票券！24小時內不限次數搭乘6條地下鐵路線。最大優勢是可以跨日使用（例如下午1點用到隔日下午1點）。售價：大人760日圓 / 兒童380日圓。只要搭乘4次以上就回本，且附帶名古屋城等景點門票優惠。"},
+  {id:6,category:"優惠票券",scheme:"scheme-ticket",icon:"🎫",title:"Me～guru 1日券",tags:["觀光巴士","專屬優惠"],keywords:["票券","一日券","Me-guru","巴士","500"],content:"一日內無限次搭乘 Me～guru 觀光巴士。售價：大人500日圓 / 兒童250日圓。搭乘3次即回本，且出示票券可享觀光設施門票優惠及餐飲購物折扣。"},
+  {id:7,category:"優惠票券",scheme:"scheme-ticket",icon:"⭐",title:"週末環保券（ドニチエコきっぷ）",tags:["週末限定","CP值最高"],keywords:["票券","週末環保券","六日","假日","地下鐵","巴士","620"],content:"超值推薦！適用於星期六日、國定假日及每月8日。一張票可無限搭乘「地下鐵全線」、「Me～guru」與「市巴士全線」。售價：大人620日圓 / 兒童310日圓。想在一天內走訪多個景點的最佳選擇。"},
+  {id:8,category:"優惠票券",scheme:"scheme-ticket",icon:"🎟️",title:"巴士、地下鐵全線1日乘車券",tags:["平日可用","涵蓋廣泛"],keywords:["票券","一日券","平日","地下鐵","巴士","870"],content:"若遇到無法使用「週末環保券」的平日，且需要頻繁轉乘地鐵與巴士，可購買此通用1日券。售價：大人870日圓 / 兒童430日圓。無限搭乘區間與景點優惠皆與週末環保券相同。"},
+  {id:9,category:"近郊鐵道",scheme:"scheme-regional",icon:"🚂",title:"名古屋近郊鐵道（JR / 名鐵 / 近鐵）",tags:["跨縣市","遠程"],keywords:["近郊","JR","名鐵","近鐵","岐阜","三重","長野","大阪"],content:"前往市區郊外或鄰近縣市的選擇：\n• JR中央本線：往長野、多治見。\n• 名鐵線：往岐阜、犬山、常滑。\n• 近鐵名古屋線：往三重、伊勢、大阪，設有多種觀光特急列車。"},
+  {id:10,category:"近郊鐵道",scheme:"scheme-special",icon:"🔮",title:"特色鐵道路線（青波線 / Linimo）",tags:["樂高樂園","磁浮列車"],keywords:["青波線","Aonami","樂高","Legoland","鐵道館","Linimo","磁浮","愛知萬博"],content:"前往特定大型設施的路線：\n• 青波線：連接港區，沿線有「樂高樂園 (LEGOLAND Japan)」與「磁浮鐵道館」。\n• Linimo（東部丘陵線）：日本首座磁浮技術列車，通往愛知萬博紀念公園，無人駕駛行駛平穩。"}
+];
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+function initSelects(){
+  const groups={};
+  PLACES.forEach(p=>{ if(!groups[p.group]) groups[p.group]=[]; groups[p.group].push(p); });
+  ['fromSelect','toSelect'].forEach(id=>{
+    const sel=document.getElementById(id);
+    Object.entries(groups).forEach(([gname,ps])=>{
+      const og=document.createElement('optgroup');
+      og.label=gname;
+      ps.forEach(p=>{ const o=new Option(p.name,p.id); og.appendChild(o); });
+      sel.appendChild(og);
+    });
+  });
+  document.getElementById('fromSelect').value='airport';
+  document.getElementById('toSelect').value='jrn';
+}
+
+function durStr(d){ return d>=60? Math.floor(d/60)+'小時'+(d%60?d%60+'分':'') : d+'分鐘'; }
+
+function planRoute(){
+  const fi=document.getElementById('fromSelect').value;
+  const ti=document.getElementById('toSelect').value;
+  const fromP=PLACE_MAP[fi], toP=PLACE_MAP[ti];
+  const resultsEl=document.getElementById('routeResults');
+  const cardsEl=document.getElementById('routeCards');
+  const titleEl=document.getElementById('routeTitle');
+  const subtitleEl=document.getElementById('routeSubtitle');
+  const tipEl=document.getElementById('tipBox');
+  const tipTextEl=document.getElementById('tipText');
+
+  if(fi===ti){ alert('出發地與目的地相同，請重新選擇！'); return; }
+
+  const routes=getRoutes(fi,ti);
+  resultsEl.classList.add('show');
+  titleEl.textContent=fromP.name.replace(/^[^\s]+\s/,'')+' → '+toP.name.replace(/^[^\s]+\s/,'');
+
+  if(!routes){
+    subtitleEl.textContent='建議路線';
+    cardsEl.innerHTML=`<div class="no-route-box">
+      <div class="nr-icon">🗺️</div>
+      <h3>此路線暫無詳細資料</h3>
+      <p>建議先前往<strong>名古屋站</strong>，再依目的地轉乘地下鐵或 Me～guru 巴士。<br>也可參考下方常用出發點快速查詢。</p>
+      <div class="suggest">
+        <button class="suggest-btn" onclick="setRoute('jrn','${ti}')">從名古屋站出發 →</button>
+        <button class="suggest-btn" onclick="setRoute('sakae','${ti}')">從榮出發 →</button>
+        <button class="suggest-btn" onclick="setRoute('kanayama','${ti}')">從金山出發 →</button>
+      </div>
+    </div>`;
+    tipEl.style.display='none';
+    return;
+  }
+
+  subtitleEl.textContent='找到 '+routes.length+' 個交通方案';
+  const allTips=routes.map(r=>r.note).filter(n=>n);
+
+  cardsEl.innerHTML=routes.map(r=>{
+    const dotClass=(si,len)=>si===0?'start':si===len-1?'end':'transfer';
+    const stepHTML=r.steps.map((s,si)=>`
+      ${si>0?'<div class="step-line"></div>':''}
+      <div class="step"><div class="step-dot ${dotClass(si,r.steps.length)}"></div><div class="step-text">${s}</div></div>`).join('');
+    const fareColor=r.fare===0?'green':r.fare<400?'blue':'';
+    const fareText=r.fare===0?'免費':r.fare.toLocaleString()+' 日圓';
+    return `<div class="route-card ${r.recommended?'recommended':''}">
+      <div class="route-card-header">
+        <div class="route-card-left">
+          <div class="route-mode-icon">${r.icon}</div>
+          <div class="route-name">${r.name}</div>
+        </div>
+        ${r.recommended?'<span class="rec-badge">推薦</span>':''}
+      </div>
+      <div class="route-stats">
+        <div class="route-stat"><span class="route-stat-val ${fareColor}">${fareText}</span><span class="route-stat-lbl">交通費（成人）</span></div>
+        <div class="route-stat"><span class="route-stat-val">${durStr(r.duration)}</span><span class="route-stat-lbl">預計時間</span></div>
+      </div>
+      <div class="route-steps">${stepHTML}</div>
+    </div>`;
+  }).join('');
+
+  if(allTips.length>0){ tipEl.style.display='block'; tipTextEl.innerHTML='💡 <strong>小提示：</strong>'+allTips.join(' ／ '); }
+  else tipEl.style.display='none';
+}
+
+function setRoute(from, to){
+  document.getElementById('fromSelect').value=from;
+  document.getElementById('toSelect').value=to;
+  planRoute();
+}
+
+// ══════════════════════════════════════════
+// DB
+// ══════════════════════════════════════════
+let searchTerm='', activeCat='全部';
+function renderDB(){
+  const grid=document.getElementById('cardGrid');
+  const term=searchTerm.toLowerCase();
+  const filtered=dbData.filter(item=>{
+    const matchCat=activeCat==='全部'||item.category===activeCat;
+    const matchSearch=!term||item.title.toLowerCase().includes(term)||item.content.toLowerCase().includes(term)||item.tags.some(t=>t.toLowerCase().includes(term))||item.keywords.some(k=>k.toLowerCase().includes(term));
+    return matchCat&&matchSearch;
+  });
+  document.getElementById('resultCount').textContent=filtered.length===dbData.length?'顯示全部 '+filtered.length+' 筆交通資訊':'找到 '+filtered.length+' 筆符合的交通資訊';
+  document.getElementById('clearBtn').style.display=(searchTerm||activeCat!=='全部')?'inline':'none';
+  if(filtered.length===0){ grid.innerHTML=`<div class="empty" style="grid-column:1/-1"><div class="empty-icon">🔍</div><h3>找不到符合的交通資訊</h3><p>請嘗試使用其他關鍵字或更換分類標籤</p></div>`; return; }
+  grid.innerHTML=filtered.map((item,i)=>`<div class="card ${item.scheme}" style="animation-delay:${i*0.06}s"><div class="card-accent"></div><div class="card-body"><div class="card-header"><div class="card-icon">${item.icon}</div><div class="card-meta"><div class="cat-label">${item.category}</div><div class="card-title">${item.title}</div></div></div><div class="tags">${item.tags.map(t=>`<span class="tag"># ${t}</span>`).join('')}</div><div class="card-content">${item.content}</div></div></div>`).join('');
+}
+
+// ══════════════════════════════════════════
+// EVENTS
+// ══════════════════════════════════════════
+document.querySelectorAll('.nav-tab').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.nav-tab').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const panel=btn.dataset.panel;
+    document.getElementById('panel-planner').classList.toggle('active',panel==='planner');
+    document.getElementById('panel-db').classList.toggle('active',panel==='db');
+    document.getElementById('headerSearchWrap').style.display=panel==='db'?'':'none';
+    if(panel==='db') renderDB();
+  });
+});
+document.getElementById('planBtn').addEventListener('click',planRoute);
+document.getElementById('swapBtn').addEventListener('click',()=>{
+  const f=document.getElementById('fromSelect'),t=document.getElementById('toSelect'),tmp=f.value;
+  f.value=t.value; t.value=tmp;
+});
+document.getElementById('filterTabs').addEventListener('click',e=>{
+  if(e.target.classList.contains('tab')){
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    e.target.classList.add('active');
+    activeCat=e.target.dataset.cat;
+    renderDB();
+  }
+});
+document.getElementById('clearBtn').addEventListener('click',()=>{
+  searchTerm=''; activeCat='全部';
+  document.getElementById('searchInput').value='';
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelector('.tab[data-cat="全部"]').classList.add('active');
+  renderDB();
+});
+document.getElementById('searchInput').addEventListener('input',e=>{ searchTerm=e.target.value; renderDB(); });
+
+initSelects();
+renderDB();
+</script>
+</body>
+</html>
